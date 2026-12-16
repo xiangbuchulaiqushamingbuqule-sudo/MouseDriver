@@ -1,0 +1,16 @@
+node_modules/
+obj/
+bin/
+build/MouseDriver-build/
+build/published/
+dist/
+*.pdb
+*.map
+*.log
+*.tmp
+.userdata/
+.env
+.env.*
+*.pfx
+*.p12
+resources/app/renderer/bundle.js

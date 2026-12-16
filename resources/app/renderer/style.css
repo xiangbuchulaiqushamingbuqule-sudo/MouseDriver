@@ -1,0 +1,1623 @@
+/* ===========================================================================
+   Liquid Glass — the material is drawn by WebGL; this file only lays out.
+
+   The material is a real optical simulation in renderer/glass.js: an SDF
+   silhouette, a quintic bevel height field, dual-interface refraction at IOR 1.46
+   with per-channel dispersion, Face/Inner/Outer sampling, and a GGX + Smith +
+   Schlick specular lobe lit by four slowly orbiting lights. It refracts a capture
+   of the actual desktop behind the window.
+
+   That is why there is no painted glass left here. A stack of gradients cannot
+   produce dispersion or a physically-shaped specular rim, and adding more layers
+   only makes it look more like plastic -- the failure the spec names explicitly.
+
+   What CSS still owns:
+     .slab   layout, and the clip-path that keeps composited children inside the
+             silhouette while the capsule morphs into the expanded rectangle
+     .glass  the canvas: sized to the slab, drawn under the content
+     .edge   the crisp 1px rim, on top of the canvas, where a hairline reads more
+             precisely than the shader's antialiased SDF edge
+   =========================================================================== */
+
+/* ===========================================================================
+   Material tokens.
+
+   Every glass surface in the app is built from these, so the layers stay a system
+   rather than a set of separately-tuned effects. Three tiers, by role:
+
+     --mat-*      the fill of a surface, as a stack of translucent gradients
+     --edge-*     the rim: a bright top line, a dim bottom line, a hairline border
+     --env-*      the sampled colour of whatever is behind the window
+
+   --env-* is what stops every panel being the same fixed grey. It is written by
+   app.js from the average colour of the desktop capture the shader is already
+   refracting, so a card over a bright wallpaper is not the same colour as one over
+   a dark editor. The cost is zero: the backdrop bitmap is already being read to
+   build the texture, so averaging it adds one pass over memory we own.
+   =========================================================================== */
+
+:root {
+  --w: 344px;
+  /* The DEFAULT is the glass look, because 液态玻璃 is the first option in the switch and the one
+     the app is named for. 普通效果 is the same surface with the refraction layer off, which is
+     what applyEffectMode() applies -- it touches none of these, so the backdrop, the tint, the
+     radius and the rim are shared by both modes. */
+  --r: 35px;
+  --pad: 18px;
+  /* Collapsed, the ends are half-circles. Content at the plain --pad would sit
+     on the curve: at the first row's top the edge is still ~14px in, so 22. */
+  --pad-pill: 20px;
+
+  /* --- type and semantic colour ------------------------------------------ */
+  --text: #f2f4f8;
+  --dim: rgba(238, 242, 250, 0.56);
+  --dim-2: rgba(238, 242, 250, 0.38);
+  --accent: #6ea8ff;
+  --ok: #45e39a;
+  --warn: #ffc24d;
+
+  /* --- environment, written at runtime ----------------------------------- */
+  /* Background luminance, 0..1. Drives how much body colour each surface needs to
+     stay legible: over a bright backdrop the glass must add more of its own weight. */
+  --env-lum: 0.16;
+  /* A neutral tinted by the backdrop's own hue, so surfaces pick up the environment
+     instead of sitting on it as a separate grey layer. */
+  --env-r: 24;
+  --env-g: 27;
+  --env-b: 34;
+
+  /* --- material tiers ----------------------------------------------------- */
+  /* Base: content panels. Translucent, low contrast, the quietest tier.
+
+     The alpha is deliberately high (0.62 even on a dark desktop). A card sits directly on
+     the slab's lens band, and at a low alpha the band shows THROUGH the card as a second,
+     wider arc around the card's own rounded corners -- the card's 14px radius plus the
+     slab's 20px lens band reads as one ~35px blur, which is exactly the "edge refraction is
+     far too wide" complaint. The environment tint still comes through (--env-*), so the
+     card follows the desktop, but the lens is absorbed rather than doubled. */
+  --mat-base-a: 0.62;
+  --mat-base: linear-gradient(
+      180deg,
+      rgba(var(--env-r), var(--env-g), var(--env-b), calc(var(--mat-base-a) * 1.18)),
+      rgba(var(--env-r), var(--env-g), var(--env-b), var(--mat-base-a))
+    );
+
+  /* Raised: interactive controls. Slightly lighter and with a stronger top edge, so
+     they read as sitting above the panel rather than cut into it. */
+  --mat-raised: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.085),
+      rgba(255, 255, 255, 0.035)
+    ),
+    rgba(var(--env-r), var(--env-g), var(--env-b), 0.34);
+
+  /* Overlay: menus and popovers, the most separated tier. */
+  --mat-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04)),
+    rgba(var(--env-r), var(--env-g), var(--env-b), 0.72);
+
+  /* --- edges -------------------------------------------------------------- */
+  /* Three separate cues, because one border cannot do all three jobs: a bright line
+     where light catches the top, a dark line where the underside falls away, and a
+     hairline that defines the silhouette. */
+  --edge-hi: rgba(255, 255, 255, 0.14);
+  --edge-lo: rgba(0, 0, 0, 0.22);
+  --edge-rim: rgba(255, 255, 255, 0.10);
+  --edge-rim-soft: rgba(255, 255, 255, 0.07);
+
+  /* --- motion ------------------------------------------------------------- */
+  /* One curve and two durations for the whole app. The curve is a decelerating ease
+     with no overshoot: a glass surface settling, not a spring. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.16s;
+  /* The panel's own open/close. These MUST match the JS constants in bundle.js -- the window
+     height is animated from JS, and anything supposed to move with it (the body fade and slide)
+     has to use the same duration and curve, or the two finish at different times and the shorter
+     one flattens the other's easing.
+     
+     SPLIT BY DIRECTION, because the two directions no longer share a duration: expanding is
+     300ms (DUR_EXPAND), collapsing is 368ms (DUR). A single --t-panel meant the body fade was
+     always 368ms, so on the expand the content kept fading for 68ms after the panel had already
+     stopped -- the panel arrived, then the text finished arriving on its own. */
+  --t-panel-in: 0.3s;                                  /* == DUR_EXPAND */
+  --t-panel-out: 0.368s;                               /* == DUR */
+  --ease-panel: cubic-bezier(0.92, 0, 0.08, 1);        /* == EASE_PANEL */
+
+  /* --- radii -------------------------------------------------------------- */
+  /* Matched to the component sizes that exist, so a pill inside a card inside the
+     slab steps down consistently instead of every element picking its own number. */
+  --rad-card: 14px;
+  --rad-ctrl: 13px;
+  --rad-input: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  color: var(--text);
+  font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------- the slab */
+
+.slab {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  /* One variable feeds both the border radius and an explicit clip-path.
+     border-radius alone relies on overflow:hidden to clip descendants, and a
+     composited descendant (the WebGL canvas) is not reliably clipped by an
+     ancestor's rounded corners -- which shows up on the desktop as a faint
+     right-angled rectangle beside the capsule.
+     clip-path is a hard clip that also applies to composited layers. */
+  --radius: var(--radius-live, var(--r));
+  border-radius: var(--radius);
+  clip-path: inset(0 round var(--radius));
+
+  /* The radius is sampled from the same live corner spring as the shader,
+     including in the no-glass fallback. A second CSS curve would delay it. */
+  transition: none;
+}
+
+/* While the shader is running it owns the silhouette, and CSS must not clip.
+
+   inset(round R) can only describe a CIRCULAR corner. The shader draws a superellipse
+   (continuous-curvature) corner, which is inset further along the diagonal than a circle.
+   Keeping the CSS clip on top therefore cut the shader's own shape back to a circle: measured
+   up to 12px of difference per corner at r=60, and the visible result was a squircle body
+   wearing a circular outline. Two sources of truth for one silhouette cannot both be right.
+
+   So: shader live -> no CSS clip, no border-radius, no overflow rounding; the canvas alpha IS
+   the shape. Shader off -> the rules above stay, because there the silhouette really is a
+   circle and CSS is the only thing that can draw it.
+
+   Verified with the clip removed: content never paints outside the shader's edge (0 rows
+   differ between the content edge and the shader edge), because the padding that keeps text
+   clear of the half-circles is larger than any corner cut-out. */
+body:not(.no-glass) .slab {
+  border-radius: 0;
+  clip-path: none;
+  transition: none;
+}
+
+/* The material body is the canvas now. No background, no box-shadow: the shader
+   produces the refraction, the tint and the specular rim, and painting a gradient
+   underneath it would only flatten the result. The drop shadow is gone too -- a
+   shadow on a transparent window is drawn as a rectangle by DWM and would put the
+   old right-angled artefact back. */
+.slab {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ shape
+   Collapsed, the panel is a capsule: all four corners take a radius of exactly
+   half the collapsed height, so both ends are true half-circles rather than
+   squashed ellipses. Expanded it reverts to the normal radius -- a 56px bulge on
+   a 640px-tall panel would read as a mistake, not a design.
+
+   --r-end is the single knob for the COLLAPSED bar: 45.5px for a full capsule, or anything
+   smaller for a softer rounded bar. It used to be overwritten by reportCollapsedHeight() with
+   height/2 on every measure, so it was effectively not a knob at all -- the collapsed bar was
+   always a perfect capsule and no value here survived. That write is gone; this value is now
+   read, and only clamped to what fits (radius cannot exceed half the height). */
+:root { --r-end: 40px; } /* collapsed bar (一级菜单): resting radius; the collapse overshoots past it */
+
+body:not(.expanded) .slab {
+  --radius: var(--r-end);
+  padding-bottom: 9px;
+}
+
+/* Mid-animation the radius must follow the CURRENT height, not the target height.
+ 
+   The radius used to switch to --r-end (half the collapsed height, 45.5px) the instant the
+   expanded class was removed, while the window was still ~470px tall. A 45.5px corner on a
+   470px panel is a right angle, so the silhouette visibly stopped being a capsule for most of
+   the collapse and only became one at the very end. Measured against an ideal semicircle:
+   178px of deviation at 50ms, 88px at 100ms, 2px only once the window had arrived.
+ 
+   app.js keeps --radius-live at half the current window height for the whole animation, so
+   the ends stay semicircular from the first frame to the last. */
+body:not(.expanded) .slab { --radius: var(--radius-live, var(--r-end-live, var(--r-end))); }
+
+/* Collapsed, the body is out of the flex distribution so the header and nav sit at fixed
+   offsets.
+
+   Nothing in the collapsed layout is flexible ON PURPOSE. An earlier version centred the
+   content, and a later one pushed the nav down with margin-top:auto; both moved something
+   during the collapse, because for the first ~300ms the window is still tall. Fixed offsets
+   mean only the bottom edge moves.
+
+   The important part is WHEN this applies. It used to apply the instant the class flipped,
+   so the body collapsed to zero height immediately and the window then spent 300ms shrinking
+   an empty panel -- a tall blank sheet sliding down, which is not the expand in reverse.
+
+   For a true reverse the body keeps its full height for the whole animation and is clipped
+   away by the shrinking window, exactly as the growing window reveals it on the way out. So
+   this rule is gated on body-off, which app.js adds only after the collapse has finished.
+   At that point the window is already at its collapsed size and the body's share of it is
+   zero anyway, so the switch is invisible. */
+body.body-off .body { flex: 0 0 auto; height: 0; }
+.nav { margin-top: 9px; }
+
+/* Keep content clear of the half-circles: the padding follows the panel's height, so the text
+   moves out of the way at exactly the rate the corners close in.
+   
+   It is driven by --pad-live, not by a CSS class, for the same reason the radius is: a class
+   flips at a moment, and the thing it drives has to move continuously across the whole
+   animation. The narrow padding used to be gated on :not(.expanded), which is true from the
+   FIRST frame of a collapse -- the padding snapped while the panel was still 971px tall and the
+   text jumped ~14px sideways. Gating on body-off instead fixed that and created the mirror
+   image: on the way DOWN the padding then sat at --pad for the entire 300ms and snapped to
+   --pad-pill in the last frame, while on the way UP it interpolated properly. Same animation,
+   two behaviours.
+   
+   Neither gate can be right, because the value is a continuous function of the panel's HEIGHT
+   and a class is a boolean. --pad-live carries the height-derived value, so it is correct on
+   every frame of both directions. There is no body-off override any more: at rest --pad-live
+   already equals --pad-pill collapsed and --pad expanded, so a second rule could only disagree
+   with it.
+   
+   No CSS transition: --pad-live is already animated per frame by the same eased progress that
+   drives the window height, and a transition on top would lag it by its own duration. */
+.head,
+.body-inner {
+  padding-left: var(--pad-live, var(--pad));
+  padding-right: var(--pad-live, var(--pad));
+}
+
+/* Fallback for a session that cannot composite a transparent window: the capsule
+   silhouette is unreachable there, because an opaque window paints a rectangle
+   regardless of what the CSS says. So fill the window completely, hide the shader
+   (it would have nothing to refract) and let Windows 11 round the window corners.
+
+   The same class covers every reason the material is unavailable: an opaque window
+   (transparency off, or an old Windows build), no WebGL2, and a shader that failed to
+   build. One switch, one fallback, rather than three slightly different ones. */
+/* .no-glass means ONLY "the material could not run": an opaque window (transparency off, or an
+   old Windows build), no WebGL2, or a shader that failed to build. It is the error fallback, and
+   it stays square on purpose -- a square slab reads as "broken", which is what it is.
+
+   普通效果 is NOT this. It is a second GLASS configuration (see EFFECT_PRESETS in bundle.js) that
+   runs the same shader with circular corners, the original radii and no extra motion. So nothing
+   here is user-selectable, and nothing here was rewritten to look like a feature. */
+body.no-glass .slab,
+body.no-glass:not(.expanded) .slab {
+  --radius: 0;
+  clip-path: none;
+  background-color: #161922;
+}
+body.no-glass .glass,
+body.no-glass .edge {
+  display: none;
+}
+
+/* The material. Fills the slab and sits under the content, so text and controls are
+   never refracted (spec ch.1: Background -> Glass -> Content, fixed order).
+
+   z-index 1 keeps it above nothing but the slab itself; the header and body are
+   already at 2. pointer-events:none so the canvas cannot swallow drags or clicks --
+   without it the whole panel would stop responding, since the canvas covers
+   everything. */
+.glass {
+  position: absolute;
+  inset: 0;
+  /* The element's size is written by glass.resize() in device pixels, so no width/height rule
+   * here: a percentage would scale whatever buffer exists to fill the slab, and during a height
+   * animation the buffer lags the window by a frame -- a mismatch that shows as a vertical squash
+   * (the glass appearing to turn plain while the menu closes). resize() pins the CSS size to the
+   * buffer it just drew into, which is the only way the two can be guaranteed to agree. */
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Fallback when the material cannot run: an opaque window, no WebGL2, or a shader that
+   failed to build. A plain tinted panel that still looks deliberate, instead of a blank
+   canvas that makes the window go opaque white. A visible, sane-looking fallback also
+   means a shader error cannot be mistaken for a design change.
+   (The radius and clip-path are reset above, in the .no-glass block.)
+
+   This is the acrylic look, done in CSS. It cannot blur the desktop -- a transparent
+   Electron window has nothing to sample behind it without WebGL -- so it fakes the same
+   read: a dark tinted body, a cool cast, and a soft light from the top-left, which is what
+   makes a flat fill read as a lit surface rather than as a sticker. */
+body.no-glass .slab {
+  background:
+    radial-gradient(130% 100% at 8% -20%, rgba(110, 168, 255, 0.18), transparent 58%),
+    radial-gradient(120% 90% at 108% 130%, rgba(178, 120, 255, 0.13), transparent 62%),
+    rgba(18, 20, 27, 0.90);
+  box-shadow: inset 0 0 0 1px var(--edge-rim), inset 0 1px 0 var(--edge-hi);
+}
+body.no-glass .glass { display: none; }
+
+/* Specular rim.
+   
+   The rim is drawn by the SHADER, from the same sdf as the body, and this element is only
+   the fallback for the opaque path where no shader runs.
+   
+   It used to be a box-shadow here, on the theory that a 1px hairline lands more precisely
+   as a box-shadow than as the antialiased edge of an SDF. That is true of a straight edge
+   and false of a corner: this element only knows border-radius, so it can draw a CIRCLE and
+   nothing else. When the body became a superellipse the two silhouettes disagreed by up to
+   8px on the diagonal -- the bright line cut across the corner instead of tracing it, which
+   reads as a circle drawn on top of a squircle. A hairline that does not follow the body is
+   worse than a slightly softer hairline that does, so the shader owns it now and this stays
+   dark unless the shader is off. */
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: none;
+  z-index: 3;
+}
+
+/* Only the shader-less path needs a CSS rim, and there the silhouette really is a circle. */
+body.no-glass .edge {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset -1px 0 0 rgba(255, 255, 255, 0.09);
+}
+
+/* ----------------------------------------------------------------- head */
+
+/* Two columns: a fixed status-dot column, then everything else. Both content
+   rows sit in column 2, so the device name and the battery row share one left
+   edge.
+
+   The column widths are chosen so that column 2 starts at the same x as the text
+   INSIDE a card, which is the panel's real optical left edge. Measured before this:
+     header text   18 + 7 + 10 = 35px
+     card text     18 + 12     = 30px
+     section title 18 + 2      = 20px
+   Three different left edges, so the header, the section labels and the card content
+   all started at slightly different places and the panel read as unaligned. The
+   header column is now 5px narrower with a 7px gap, putting its text at 30px, and the
+   section title is padded to 12px to reach the same 30px. */
+.head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  column-gap: 5px;
+  row-gap: 5px;
+  align-items: center;
+  /* The horizontal padding comes from the shared --pad-live rule above; this shorthand must
+     not repeat it, because a shorthand resets every longhand it names -- including the
+     padding-left/right that rule sets. That is why the animated padding sat at 18px for the
+     whole transition while --pad-live was correct on the root: .head's own shorthand won. */
+  padding: 9px 0 0;
+  padding-left: var(--pad-live, var(--pad));
+  padding-right: var(--pad-live, var(--pad));
+  /* NOT -webkit-app-region: drag -- the OS would own the window position and
+     fight the edge clamp, which made the panel shudder at the screen edge. The
+     drag is driven from app.js instead. */
+  cursor: default;
+}
+
+.row-name { grid-column: 2; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.row-batt { grid-column: 2; display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.dot {
+  grid-column: 1;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim-2);
+  box-shadow: 0 0 0 0 rgba(69, 227, 154, 0.5);
+  transition: background 0.3s;
+}
+.dot.on { background: var(--ok); animation: pulse 2.6s ease-out infinite; }
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(69, 227, 154, 0.45); }
+  70%  { box-shadow: 0 0 0 7px rgba(69, 227, 154, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(69, 227, 154, 0); }
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.icon {
+  margin-left: auto;
+  width: 22px; height: 22px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+.icon:hover { background: rgba(255, 90, 90, 0.75); color: #fff; }
+
+/* ---------------------------------------------------------------- battery */
+
+.row-batt { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+
+.pct {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  min-width: 42px;
+}
+
+/* The animation the brief asked for: the level itself, as liquid in a tube. */
+.capsule {
+  position: relative;
+  flex: 1;
+  height: 11px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+    inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2fd07f, #63e8a8 55%, #a8f5cf);
+  box-shadow: 0 0 10px rgba(69, 227, 154, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s, box-shadow 0.5s;
+}
+
+/* A highlight travelling along the fill, so the level reads as liquid. */
+.shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%);
+  animation: run 3.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  mix-blend-mode: overlay;
+}
+
+@keyframes run {
+  0%        { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(320%); }
+}
+
+.capsule.charging .fill { animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+
+.batt-note {
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--dim);
+  white-space: nowrap;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------- nav bar */
+
+.nav {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+/* No hover background.
+
+   .nav is a full-width 12px strip, so washing it with white turns the whole
+   strip into a pale rectangle -- read as "a white box appeared around the grip".
+   The grip itself is the affordance: it widens and brightens on hover, which is
+   the feedback that actually belongs to a drag-handle-shaped control. */
+.nav:hover { background: transparent; }
+
+/* Chromium draws its default focus ring in the SYSTEM ACCENT COLOUR, so a
+   full-width element gets a stray stripe in whatever colour Windows is themed
+   with. Replaced globally with one consistent ring rather than switching focus
+   feedback off. */
+:focus { outline: none; }
+:focus-visible { outline: 1px solid rgba(110, 168, 255, 0.75); outline-offset: 1px; }
+
+/* ...except here: an outline on a 344px-wide strip still reads as a box. */
+.nav:focus-visible { outline: none; }
+
+.grip {
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+.nav:hover .grip { width: 64px; background: rgba(255, 255, 255, 0.48); }
+body.expanded .grip { width: 58px; background: rgba(255, 255, 255, 0.42); }
+
+/* ------------------------------------------------------------------ switch */
+
+/* The track and knob for the one binary setting in the panel.
+   
+   Sized in px rather than em so the knob travel is exact: the knob moves by exactly the track's
+   inner width minus its own diameter, which is what keeps it from overhanging either end. */
+.switch-row { align-items: center; }
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  /* OFF is a recessed slot: darker than the card, with a rim that reads as a groove. It has to
+     look VISIBLY EMPTY, because the whole complaint was that the two states looked alike. */
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 2px 4px rgba(0, 0, 0, 0.42);
+  transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+/* The knob. left is animated rather than transform, because the track is a fixed 44px and a
+   translate would have to encode the same arithmetic in two places. */
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  /* OFF: a dull grey knob, deliberately unlit so it reads as inert. */
+  background: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: left var(--t-fast) var(--ease), background var(--t-fast) ease,
+    box-shadow var(--t-fast) ease;
+}
+/* ON is the panel's own accent blue, not the environment colour.
+   
+   It used to be rgba(--env-r/g/b), which is the AVERAGE COLOUR OF THE DESKTOP. On a dark
+   wallpaper that resolves to a dark grey, so "on" was a dark grey pill and "off" was a slightly
+   different dark grey pill -- the two states were genuinely hard to tell apart, which is the
+   "开跟没开看不太出来" report. A colour derived from the wallpaper cannot function as a state
+   indicator. --accent is the same blue the selected polling-rate pill uses, so "this is active"
+   is now one colour across the whole panel. */
+.switch.on {
+  background: linear-gradient(180deg, rgba(110, 168, 255, 0.58), rgba(110, 168, 255, 0.36));
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 168, 255, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 10px rgba(110, 168, 255, 0.40);
+}
+.switch.on .switch-knob {
+  /* 44 - 18 - 3 - 3 = 20px of travel. */
+  left: 23px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 6px rgba(110, 168, 255, 0.6);
+}
+.switch:disabled { opacity: 0.5; cursor: default; }
+.switch:focus-visible {
+  outline: 2px solid rgba(110, 168, 255, 0.9);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ body */
+
+/* The body fades and slides, and the transition runs in BOTH directions so the collapse is
+   the expand played backwards.
+   
+   The timing is deliberately asymmetric in a different sense: the fade and the slide are
+   tied to the same 300ms as the window resize, so content is still visible while the panel
+   is shrinking. An earlier version faded over 0.26s while the window took 0.30s, which left
+   a fully transparent body for the last 40ms of every collapse -- a blank flash at the end. */
+.body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  /* Opacity is NOT animated: the reveal is the clip, and a simultaneous 0->1 fade would dim the
+     whole body and wash out the soft bottom edge (two gradients multiplied together). The body
+     is fully opaque at all times; what makes it appear is the clip uncovering it. */
+  opacity: 1;
+  /* Only the BOTTOM edge is soft; the top is always fully opaque.
+     
+     Two elements, and each does one job:
+     
+       mask    a fixed gradient, opaque everywhere except the last 64px at the bottom, which
+               fade to transparent. It never moves, so the top of the body is never dimmed --
+               this is the "顶部不用" requirement.
+       clip    the only thing that animates. inset(0 0 100% 0) keeps the top and cuts away from
+               the bottom; animating to inset(0) uncovers the body downward from the top.
+     
+     Together: the body is progressively uncovered from the top down, and its lower edge is
+     always a 64px soft fade rather than a hard cut. That is a drawer opening -- the leading edge
+     is soft, everything behind it is solid.
+     
+     64px in px, not %, so the band keeps a constant physical width while the body grows. A
+     percentage band would stretch from a few px to 64px during the open, which reads as the
+     blur radius changing under the content. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  clip-path: inset(0 0 100% 0);
+  /* 普通效果: no drawer. The mask and the clip ARE the reveal -- a bottom-up uncover with a soft
+     leading edge -- and the plain look is the original app's, which had neither: the body was
+     simply present. no-reveal removes both, leaving the content in place with no animation. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  /* The fade and the reveal follow the WINDOW's timing, not their own.
+     
+     --t-panel-in / --t-panel-out and --ease-panel are the same numbers the JS animation uses
+     (DUR_EXPAND / DUR and EASE_PANEL in bundle.js). Duplicated deliberately: CSS cannot read a
+     JS constant, and the alternative -- driving the reveal from JS as well -- would add a style
+     write per frame for something the compositor already does off the main thread. */
+  transition: clip-path var(--t-panel-out) var(--ease-panel);
+  /* SCROLLING AND CLIPPING ARE PINNED FOR THE WHOLE COLLAPSE, NOT SWITCHED AT THE START.
+     
+     This is the difference between the collapse being the expand played backwards and the
+     collapse being a different animation that happens to end in the same place.
+     
+     overflow is NOT an animatable property: changing it takes effect on the next layout, with
+     no interpolation. So `body.expanded .body` used to flip auto -> hidden on the FIRST frame
+     of a collapse, while the window was still ~971px tall and the fade had barely started. The
+     content vanished into a clipped box and the remaining 300ms was spent shrinking an empty
+     panel -- the "tall blank sheet sliding down" that the body-off rule was written to prevent.
+     It did not prevent it: body-off successfully defers the HEIGHT collapse to the end, but
+     overflow was still flipping up front, so the content still disappeared first.
+     
+     Holding overflow-y: auto for the whole transition fixes it at the source. Nothing is
+     clipped away early; the content keeps its layout and scroll position, and the shrinking
+     window is what reveals less of it -- exactly how the growing window reveals more of it on
+     the way out. The scrollbar is already transparent, and once the window reaches the
+     collapsed height the body has no height left to show, so the hand-off to body-off (height
+     0) is invisible. */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+body.expanded .body {
+  opacity: 1;
+  /* Clip fully open: the body is no longer cut from below, so the mask's soft bottom band is
+     the only thing left fading -- which is where it should be at rest, hidden behind the
+     rounded corner of the window. */
+  clip-path: inset(0 0 0 0);
+  /* Expanding is the shorter direction, so it overrides the base duration. The collapse keeps
+     --t-panel-out from .body, which is what makes each direction finish with the window. */
+  transition-duration: var(--t-panel-in);
+}
+
+/* No scrollbar. The panel is sized to its content (reportExpandedHeight measures the body
+   and the window is opened to exactly that height), so there is nothing to scroll to in
+   normal use -- the bar was an 8px gutter of noise down the right edge that appeared only
+   when a section briefly overflowed during a rebuild, and then vanished again.
+   
+   overflow-y: auto STAYS, and is not the same decision. The collapse animation depends on it:
+   see the long note above -- holding auto for the whole transition is what stops the content
+   from being clipped away on the first frame of a collapse. Hiding the bar and keeping the
+   scroll container are independent, and only the bar is being removed. */
+.body { overflow-anchor: none; scrollbar-width: none; }
+.body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.body-inner {
+  /* Vertical from the shorthand, horizontal from --pad-live -- see the note on .head for why
+     the two must not be written as one shorthand. */
+  padding: 4px 0 16px;
+  padding-left: var(--pad-live, var(--pad));
+  padding-right: var(--pad-live, var(--pad));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hint { margin: 0; color: var(--dim-2); font-size: 12px; text-align: center; padding: 6px 0; }
+
+/* -------------------------------------------------------------- sections
+
+   A section title is the SECONDARY level: it groups the cards below it, and it used to
+   be a bare 38%-alpha label floating straight on the glass with nothing carrying it.
+   Two visible problems with that:
+     * it had no material of its own, so the hierarchy read as "loose text" rather than
+       as a group header, and the cards below it looked like they belonged to nothing;
+     * at 38% alpha it was nearly invisible over a bright desktop.
+
+   It is now a small glass bar with the raised tier's edge treatment -- same tokens as the
+   buttons and pills, so it reads as the same system -- but with no background lift of its
+   own beyond the hairline, because it is a label and not a control. The point is the
+   containment: a visible rim is what makes the cards below it look grouped. */
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sec-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--dim);
+  /* The bar spans the full row and the LABEL is inset by 12px, instead of padding the bar
+     itself. Padding the bar was the bug: an asymmetric padding on a bordered box moves the
+     text but keeps the border where it was, so the 1px rim and the background patch no longer
+     wrapped the text -- the rim sat 12px to the left of the label it was supposed to contain,
+     which is the "the shadow under the text is in the wrong place" report. An inset label
+     inside a full-width bar cannot drift that way: the bar is positioned by the layout, and
+     the label is the only thing the padding moves. */
+  padding: 3px 2px 3px 0;
+  border-radius: var(--rad-input);
+  /* A very slight tint of the environment, enough to read as a surface and not as text. */
+  background: rgba(var(--env-r), var(--env-g), var(--env-b), 0.18);
+  /* One box-shadow, not two. There were two declarations here, so the first was dead code --
+     and the one that won had no outer rim, which is what gives the bar a silhouette. */
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim-soft),
+    inset 0 1px 0 var(--edge-hi),
+    0 0 0 1px var(--edge-rim);
+}
+/* The inset that lines the label up with the card content. A span, so it inherits the bar's
+   type styles and only the horizontal offset differs. */
+.sec-title > span {
+  display: inline-block;
+  padding-left: 12px;
+}
+
+/* Standard material, not Liquid Glass -- Apple's guidance is that the material belongs
+   to the control layer only, so the cards keep the quietest tier.
+
+   The critical detail is the OUTER rim. A translucent fill with only inset shadows has no
+   defined silhouette, so over the slab's lens band the card's edge reads as a wide soft
+   blur instead of a crisp surface -- and since the lens band is ~20px wide, that blur
+   spanned a fifth of a small card. An explicit 1px outer border is what cuts the card out
+   of the lens band: the edge stops being a gradient and becomes a line.
+
+   It is a border rather than a second inset ring because the two do different jobs: the
+   inset lines are the lighting (top lit, bottom shaded), the outer one is the boundary. */
+.card {
+  border-radius: var(--rad-card);
+  padding: 11px 12px;
+  background: var(--mat-base);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim-soft),
+    inset 0 1px 0 var(--edge-hi),
+    inset 0 -1px 0 var(--edge-lo),
+    0 0 0 1px var(--edge-rim);
+}
+
+/* While the shader is drawing the cards, .card is a LAYOUT BOX and nothing more: the fill and
+   the border above come off, and the lens the shader already drew is the whole surface.
+
+   This is the second half of the nested-lens fix. The shader draws a rounded box in p-space
+   with its own SDF and its own height field, but the .card element sits at z-index 2 while
+   the canvas is at z-index 1 -- so its 62%-opaque gradient and its 1px border were painted
+   ON TOP of that lens. The result read as a second, wider arc sitting over the card's own
+   14px radius, which is exactly the reported symptom: the second level's lens looked
+   markedly wider than the first level's even though the shader's own band was the correct
+   16% of the card's height. No amount of tuning uNormalTransition could fix that, because
+   the extra width was never the shader's -- it was the overlay.
+
+   The fallback above is kept intact: if the shader cannot run, cards-live is never added and
+   the cards stay as quiet translucent panels, which is a correct second-tier treatment on
+   its own terms.
+
+   border-radius stays, because the element still clips its own text and the shader reads the
+   same radius from uCardRadiusPx -- dropping it would make the text corners and the drawn
+   silhouette disagree. */
+body.cards-live .card {
+  background: none;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ content entrance
+ *
+ * The drawer reveal (clip-path on .body) uncovers the content geometrically, and the shader's
+ * card layer follows the same drawer line -- but the TEXT itself had no transition of its own:
+ * the clip edge crossed it and the words simply appeared, which read as harsh against the
+ * smooth card and backdrop animations around it.
+ *
+ * So each top-level block of body content gets a small entrance of its own: a 10px drop with a
+ * fade, on the SAME easing and duration as the drawer. The transition runs in BOTH directions
+ * (removing body.expanded plays it backwards), so the collapse is still the expand reversed.
+ *
+ * Stagger: each block after the first delays by 40ms, so the sections cascade down the panel
+ * instead of arriving as one wall. The delays only apply while EXPANDING -- on the way back the
+ * delay is 0 for every block, so they all leave together with the drawer closing over them.
+ *
+ * These are gated on body:not(.body-off): body-off is added after the collapse finishes, when
+ * the body content is swapped for the hint paragraph -- those must not replay the entrance.
+ *
+ * TIMING, TUNED BY LOOK AND NOT BY ALIGNMENT. The drawer (clip-path) and the card layer
+ * (uReveal) follow the window height; the text follows its own clock. Making the durations
+ * identical made the text LAG the surfaces -- the same progress left the text at 60% opacity
+ * while its card was already fully frosted, which read as the text being late.
+ *
+ * What looks right is the opposite: the text lands FIRST, slightly quicker and with an ease-out
+ * (fast start, gentle settle), so each card's content is readable the moment its frosted surface
+ * slides under it. A shorter duration (0.24s vs 0.30s) plus ease-out achieves that without
+ * touching the drawer, and the small 6px drop keeps the motion from competing with the reveal. */
+.body > * {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.expanded .body > * {
+  opacity: 1;
+  transform: none;
+}
+body.expanded .body > *:nth-child(2) { transition-delay: 25ms; }
+body.expanded .body > *:nth-child(3) { transition-delay: 50ms; }
+body.expanded .body > *:nth-child(4) { transition-delay: 75ms; }
+body.expanded .body > *:nth-child(5) { transition-delay: 100ms; }
+body.expanded .body > *:nth-child(6) { transition-delay: 125ms; }
+
+.kv { display: flex; flex-direction: column; gap: 6px; }
+.kv-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.kv-row .k { color: var(--dim); flex: none; }
+.kv-row .v { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* segmented option pills */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* A pill is a raised control: lighter fill than the card it sits in, a bright top
+   edge and a dark bottom edge so it reads as a physical key rather than a tinted
+   rectangle. Pressing moves it down by 1px and drops the highlight -- the same cue
+   the surface would give if it were actually pushed into the glass. */
+.pill {
+  border: 0;
+  background: var(--mat-raised);
+  color: var(--dim);
+  border-radius: var(--rad-ctrl);
+  padding: 5px 11px;
+  font-size: 12px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 0 var(--edge-hi),
+    inset 0 -1px 0 var(--edge-lo);
+  transition: background var(--t-fast) ease, color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease, transform var(--t-fast) var(--ease);
+}
+.pill:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.07)),
+    rgba(var(--env-r), var(--env-g), var(--env-b), 0.34);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 var(--edge-lo);
+}
+.pill:active:not(:disabled) {
+  transform: translateY(1px);
+  background: rgba(var(--env-r), var(--env-g), var(--env-b), 0.5);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pill.on {
+  background: linear-gradient(180deg, rgba(110, 168, 255, 0.34), rgba(110, 168, 255, 0.20));
+  color: #eaf2ff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 168, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 12px rgba(110, 168, 255, 0.22);
+}
+.pill:disabled { opacity: 0.34; cursor: not-allowed; }
+
+/* DPI stage rows.
+
+   The stage tag is a BUTTON -- it switches the active stage -- but it was styled as plain
+   text with only a cursor change to hint at it. A clickable element with no hit target of
+   its own and no press feedback is a control the user has to discover by accident. It gets
+   the same raised treatment as the pills, at a smaller size so the row still fits. */
+/* The stage tag: a fixed-width chip that reads "档位 N" for every row.
+   
+   THE TEXT NEVER CHANGES, ONLY THE DOT. It used to read "● 当前" on the active row and "档 N" on
+   the others, so the string changed length and the whole column shifted sideways every time the
+   active stage moved. Worse, the digits did not line up: "档 1" is narrower than "● 当前", so the
+   number sat at a different x on the active row than on the rest.
+   
+   Now every tag has the same three parts in the same places -- a dot slot, then the label -- and
+   only the dot's opacity changes. The numbers form a clean column, and nothing reflows when the
+   active stage changes.
+   
+   The width fits "档位 10" (the largest realistic label) plus both paddings, so it does not clip
+   on a mouse with ten stages. */
+.stage { display: flex; align-items: center; gap: 8px; }
+.stage + .stage { margin-top: 8px; }
+.stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--dim);
+  width: 68px;
+  flex: none;
+  cursor: pointer;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: var(--rad-input);
+  font-family: inherit;
+  text-align: left;
+  /* Tabular figures so 1 and 10 occupy the same advance and the numbers stay aligned. */
+  font-variant-numeric: tabular-nums;
+  background: rgba(var(--env-r), var(--env-g), var(--env-b), 0.22);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim-soft),
+    inset 0 1px 0 var(--edge-hi);
+  transition: background var(--t-fast) ease, color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease, transform var(--t-fast) var(--ease);
+}
+/* The dot occupies its slot whether or not it is lit, so lighting it moves nothing. */
+.stage-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-fast) ease;
+}
+.stage-dot.on { opacity: 1; }
+.stage-label { flex: 1 1 auto; }
+.stage-tag:hover {
+  background: rgba(var(--env-r), var(--env-g), var(--env-b), 0.42);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 0 var(--edge-hi);
+}
+.stage-tag:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.stage.on .stage-tag {
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(110, 168, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 168, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 18px; }
+
+/* Inputs are recessed rather than raised: the inner shadow goes at the top, which is
+   the opposite of a button, so the two are distinguishable at a glance. */
+input[type="number"] {
+  width: 62px;
+  flex: none;
+  background: rgba(0, 0, 0, 0.28);
+  border: 0;
+  border-radius: var(--rad-input);
+  color: var(--text);
+  padding: 4px 7px;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: box-shadow var(--t-fast) ease;
+}
+input[type="number"]:focus {
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 168, 255, 0.6),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.btn {
+  border: 0;
+  background: var(--mat-raised);
+  color: var(--text);
+  border-radius: var(--rad-ctrl);
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 0 var(--edge-hi),
+    inset 0 -1px 0 var(--edge-lo);
+  transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease,
+    transform var(--t-fast) var(--ease);
+}
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.075)),
+    rgba(var(--env-r), var(--env-g), var(--env-b), 0.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 var(--edge-lo);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.note { font-size: 11px; color: var(--dim); }
+.note.warn { color: var(--warn); }
+
+/* Inline control row inside a card (lighting: brightness + colour + apply). */
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.field { display: flex; align-items: center; gap: 6px; }
+.field > span { font-size: 11px; color: var(--dim); }
+
+select {
+  background: rgba(0, 0, 0, 0.28);
+  border: 0;
+  border-radius: var(--rad-input);
+  color: var(--text);
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 12px;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+input[type="color"] {
+  background: rgba(0, 0, 0, 0.28);
+  border: 0;
+  border-radius: var(--rad-input);
+  width: 40px;
+  height: 26px;
+  padding: 1px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--edge-rim);
+}
+
+/* ------------------------------------------------------------ footer */
+/*
+   The disconnect button is the one control in the panel that does NOT sit inside a card, and
+   that was visible: it ran the full width of the body (18px from the panel edge) while every
+   card's content starts 12px further in, so its left and right edges lined up with nothing.
+   The 断开 button was the widest thing on screen and looked like it belonged to a different
+   layout.
+
+   It is inset to the card content edge instead, which is the panel's real optical margin, so
+   its edges continue the same two lines the cards establish.
+*/
+.foot {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+.foot .btn { flex: 1; }
+
+/* ---------------------------------------------------------------- tooltip
+   The floating tier of the material system.
+
+   The native title tooltip was replaced because the OS draws it as an opaque surface:
+   it drops a hard white box onto the glass and breaks the hierarchy. This one is built
+   from the same tokens as everything else, one step more separated than a card so it
+   reads as being in front of the panel rather than inside it.
+
+   Positioned with transform (not top/left) so it stays on the compositor, and it never
+   animates its position -- a tooltip that slides around is harder to read than one that is
+   simply there. Only opacity and a tiny lift animate. */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  max-width: 240px;
+  padding: 5px 9px;
+  border-radius: var(--rad-input);
+  background: var(--mat-overlay);
+  color: var(--text);
+  font: 11px/1.45 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-rim),
+    inset 0 1px 0 var(--edge-hi),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: tip-in 0.14s var(--ease) both;
+}
+@keyframes tip-in {
+  from { opacity: 0; }
+}
+
+/* ========================================================================
+   Material controls, in the 外观 section of the secondary menu.
+
+   These were a floating F2 panel. They are part of the panel now: how much of the desktop
+   shows through the surface is a preference about the user's own wallpaper, and a hidden
+   hotkey is not where a preference belongs.
+
+   The rows use the same grid as the other label/value rows in a card, so the material
+   controls line up with everything else rather than being a second visual language.
+   ======================================================================== */
+
+.mat-row {
+  display: grid;
+  /* label | track | value.
+     62px fits the longest label with room to spare, and the value column is wide enough for
+     "2.50x" at 11px so nothing wraps. The value column ends at the card's content edge, which
+     is the same x the values in the other cards end at -- that is what makes 42% line up with
+     the Razer/1532:00C1 column above it. It is grid-based rather than flex so the track keeps
+     a fixed width and the number gets tabular figures. */
+  grid-template-columns: 62px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mat-label {
+  color: var(--dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.mat-val {
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+
+/* A slider that does not apply to the current effect.
+   液态玻璃 is fully transparent, so 浓度 and 模糊 have nothing to do there; the controls are
+   disabled and dimmed rather than removed, so the layout does not shift and the user can see the
+   two values are deliberately at 0 rather than broken. */
+.mat-row.mat-disabled input[type="range"] {
+  cursor: not-allowed;
+}
+
+.mat-reset {
+  margin-top: 12px;
+  width: 100%;
+}
+
+/* The range track is drawn by hand: the platform widget is an opaque system control and
+   would break the material, the same reason the native tooltip was replaced. */
+.mat-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+}
+.mat-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+.mat-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #eaf2ff;
+  box-shadow: 0 0 0 1px rgba(110, 168, 255, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.mat-row input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.mat-row input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #eaf2ff;
+}
+
+/* ========================================================================
+   Accessibility and fallbacks.
+
+   These come last so they win over the material rules above without needing
+   !important everywhere.
+   ======================================================================== */
+
+/* Reduced motion. The system setting means the user has asked for less movement, so
+   every transition is collapsed to a hair rather than removed outright: an instant jump
+   is its own kind of jarring, and state changes still need to be perceivable. The WebGL
+   material checks the same setting and stops animating its lights -- see glass.js. */
+/* Graphite interface. The slab and the card lenses keep their original geometry. */
+:root {
+  color-scheme: dark;
+  --text: #f6f7f9;
+  --dim: #c4c9d1;
+  --dim-2: #989faa;
+  --accent: #d1e0ff;
+  --ok: #91d6b3;
+  --warn: #f2bd76;
+  --rad-ctrl: 8px;
+  --rad-input: 8px;
+  --control-fill: rgba(33, 36, 43, 0.84);
+  --control-hover: #3b414c;
+  --control-line: rgba(232, 237, 247, 0.19);
+  --control-active: #dce6f8;
+  --control-ink: #202631;
+}
+
+.head {
+  --close-size: 22px;
+  text-shadow: 0 1px 3px #000, 0 1px 9px rgba(0, 0, 0, 0.64);
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.16px;
+  text-shadow: inherit;
+}
+
+.dot.on {
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(145, 214, 179, 0.22);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--close-size);
+  height: var(--close-size);
+  padding: 0;
+  color: var(--text);
+  background: var(--control-fill);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+  opacity: 0;
+  transition: opacity 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.icon:hover,
+.icon:focus-visible { opacity: 1; }
+.icon:hover { background: #854048; }
+.row-batt {
+  gap: 4px;
+  padding-inline-end: calc(var(--close-size) / 2);
+}
+.battery-reading {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 48px;
+}
+.pct {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+.head:has(.dot.on) .row-batt {
+  margin-top: 7px;
+  padding-bottom: 2px;
+}
+.battery-bolt {
+  visibility: hidden;
+  flex: 0 0 7px;
+  height: 10px;
+  background: var(--accent);
+  clip-path: polygon(59% 0, 0 57%, 42% 57%, 34% 100%, 100% 36%, 57% 36%);
+}
+.battery-reading.charging .battery-bolt { visibility: visible; }
+.batt-note:empty { display: none; }
+
+.head:has(.dot:not(.on)) .row-batt {
+  gap: 8px;
+  margin-top: 5px;
+  padding-bottom: 4px;
+}
+.head:has(.dot:not(.on)) .battery-reading { flex-basis: 16px; }
+.head:has(.dot:not(.on)) .pct { font-size: 12px; line-height: 14px; }
+.head:has(.dot:not(.on)) .batt-note {
+  flex: 0 0 56px;
+  text-align: right;
+  line-height: 14px;
+}
+
+.capsule {
+  background: rgba(22, 24, 29, 0.68);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+.fill {
+  /* Red at 10%, amber at 30%, and silver blue from 65% up. */
+  --battery-level: 100%;
+  --battery-amber: clamp(0%, calc((var(--battery-level) - 10%) * 5), 100%);
+  --battery-silver: clamp(0%, calc((var(--battery-level) - 30%) * 2.857143), 100%);
+  --battery-warm: color-mix(in oklab, #dc7883, #dfab68 var(--battery-amber));
+  --battery-color: color-mix(in oklab, var(--battery-warm), #c3ccd8 var(--battery-silver));
+  background: linear-gradient(90deg, color-mix(in oklab, var(--battery-color), #202631 28%), var(--battery-color));
+  box-shadow: none;
+}
+.shine { opacity: 0.32; }
+
+.grip {
+  width: 36px;
+  height: 3px;
+  background: #a8b1be;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+  transition: width 400ms var(--ease), background 200ms ease, transform 150ms var(--ease);
+}
+
+body.expanded .grip { width: 58px; background: #b8c0cc; }
+.nav:hover .grip,
+.nav:focus-visible .grip,
+body.expanded .nav:hover .grip,
+body.expanded .nav:focus-visible .grip { background: #e0e6ef; }
+.nav:active .grip { transform: scaleX(0.86); }
+
+.nav:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -3px calc(50% - 35px);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+
+.body-inner { gap: 15px; }
+.sec { gap: 5px; }
+
+.sec-title {
+  padding: 0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  color: var(--text);
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 1px 3px #000, 0 1px 9px #000;
+}
+
+.card {
+  background: rgba(24, 26, 31, 0.87);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+body.cards-live .card {
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
+.kv { gap: 0; }
+.kv > .kv-row { min-height: 24px; align-items: center; }
+.kv > .kv-row + .kv-row { border-top: 1px solid rgba(235, 240, 249, 0.12); }
+.kv-row .v, .mat-val { font-variant-numeric: tabular-nums; }
+.card > .kv-row + .seg { margin-top: 7px; }
+
+.btn,
+.pill,
+.stage-tag,
+input[type="number"],
+input[type="color"],
+select {
+  color: var(--text);
+  text-shadow: none;
+  background: var(--control-fill);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+.btn:hover:not(:disabled),
+.pill:hover:not(:disabled),
+.stage-tag:hover:not(:disabled) {
+  background: var(--control-hover);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+.pill.on,
+.pill.on:hover:not(:disabled),
+.stage.on .stage-tag {
+  color: var(--control-ink);
+  background: var(--control-active);
+  box-shadow: none;
+}
+
+.stage.on .stage-dot { background: #435e87; box-shadow: none; }
+.switch-row + .switch-row { margin-top: 10px; }
+.effect-switch-row { margin-top: 10px; }
+@property --switch-fill {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+.switch {
+  --switch-fill: var(--switch-drag-fill, 0%);
+  background: color-mix(in oklab, #292d35, var(--control-active) var(--switch-fill));
+  box-shadow: inset 0 0 0 1px var(--control-line);
+  touch-action: none;
+  transition: --switch-fill 300ms var(--ease);
+}
+.switch-knob {
+  background: color-mix(in oklab, #a5adba, #394558 var(--switch-fill));
+  transform: translateX(var(--switch-drag-x, var(--switch-rest-x, 0px)));
+  transition: transform 300ms var(--ease);
+  pointer-events: none;
+}
+.switch.on {
+  --switch-fill: var(--switch-drag-fill, 100%);
+  background: color-mix(in oklab, #292d35, var(--control-active) var(--switch-fill));
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+.switch.on .switch-knob {
+  left: 3px;
+  --switch-rest-x: 20px;
+  background: color-mix(in oklab, #a5adba, #394558 var(--switch-fill));
+}
+.switch.switch-dragging { cursor: grabbing; transition: none; }
+.switch.switch-dragging .switch-knob { transition: none; }
+.effect-switch-row .switch {
+  --switch-fill: var(--switch-drag-fill, var(--material-preview, 0%));
+  width: 150px;
+  height: 30px;
+  background: rgba(24, 29, 38, 0.30);
+  transition: none;
+}
+.effect-switch-row .switch.on {
+  --switch-fill: var(--switch-drag-fill, var(--material-preview, 100%));
+}
+.effect-switch-row .switch .switch-knob {
+  width: calc((100% - 6px) / 2);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #69717c, rgba(156, 218, 255, 0.38) var(--switch-fill)),
+    color-mix(in oklab, #4d5460, rgba(77, 167, 235, 0.28) var(--switch-fill))
+  );
+  border: 1px solid color-mix(in oklab, #818996, #b9e4ffc0 var(--switch-fill));
+  box-shadow: none;
+  transform: translateX(var(--switch-drag-x, var(--material-preview, var(--switch-rest-x, 0%))));
+  transition: none;
+}
+.effect-switch-row .switch.on .switch-knob { --switch-rest-x: 100%; }
+.effect-switch-names {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: center;
+  font: 600 11px/1 "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  text-shadow: 0 1px 2px #141922, 0 0 2px #141922, 0 0 3px #141922;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.switch:focus-visible,
+:focus-visible { outline-color: var(--accent); }
+.stage input[type="range"] { accent-color: var(--control-active); }
+.mat-row input[type="range"]::-webkit-slider-runnable-track {
+  background: rgba(189, 202, 226, 0.31);
+}
+.mat-row input[type="range"]::-webkit-slider-thumb {
+  background: var(--control-active);
+  box-shadow: 0 1px 3px #10141c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast / forced colours. A translucent material is meaningless here: the user
+   has asked the OS for maximum legibility, so the glass steps aside and surfaces become
+   opaque with solid borders, keeping the system's own colours. */
+/* Frozen while a fullscreen app is running.
+   The WebGL loop is already parked by then (bundle.js checks backdropFrozen), but CSS animations
+   keep the compositor working: the connected-dot pulse, the charging breathe and the shine sweep
+   were measured at about 21% of one core with nothing else running. None of them can be seen
+   behind a fullscreen game, so they stop too. `paused` rather than `none` keeps the current
+   visual position, so resuming does not restart a sweep from off-screen. */
+body.frozen *,
+body.frozen *::before,
+body.frozen *::after {
+  animation-play-state: paused !important;
+}
+
+@media (forced-colors: active) {
+  .card,
+  .pill,
+  .btn,
+  input[type="number"],
+  select,
+  input[type="color"] {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  .tip {
+    display: none;
+  }
+  /* The material sliders used to be hidden here, because they lived in a floating overlay
+     that the forced-colors palette would have made unreadable. They are rows in a card now,
+     so they inherit the same treatment as every other control and must NOT be hidden --
+     hiding them would remove the density control from this mode entirely. */
+  .pill.on {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .glass,
+  .edge {
+    display: none;
+  }
+  .slab {
+    background: Canvas;
+    clip-path: none;
+    border-radius: 0;
+  }
+  .note,
+  .kv-row .k,
+  .dim {
+    color: CanvasText;
+  }
+}
+
+/* Windows without GPU compositing, or with transparency disabled system-wide.
+   The window cannot be transparent there, so the material is replaced by an opaque
+   surface that keeps the same layout, hierarchy and contrast. This is the same class
+   the shader-failure path uses, so there is exactly one fallback to maintain.
+
+   The check for the system setting is done in main.cjs (it can read the registry) and
+   reported through a body class; the media query below covers the OS-level
+   "reduce transparency" preference where Chromium exposes it. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    display: none;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  /* The canvas is hidden here, so nothing is drawing the nested lens -- but app.js still
+     thinks the shader owns the cards, because it keys off the layout measurement rather
+     than off the media query. Without this the cards would lose their fill AND their
+     replacement, because cards-live has just blanked the default one. */
+  body.cards-live .card {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
