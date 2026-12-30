@@ -1,0 +1,2200 @@
+{
+  "21": {
+    "model": "Naga",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "31": {
+    "model": "Naga Epic",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "32": {
+    "model": "Abyssus 1800",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 1800,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "36": {
+    "model": "Mamba 2012 (Wired)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "37": {
+    "model": "Mamba 2012",
+    "transport": "standard",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "46": {
+    "model": "Naga 2012",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "47": {
+    "model": "Imperator 2012",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "50": {
+    "model": "Ouroboros 2012",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "52": {
+    "model": "Taipan",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "54": {
+    "model": "Naga Hex (Red)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "55": {
+    "model": "DeathAdder 2013",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 6400,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "56": {
+    "model": "DeathAdder 1800",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 1800,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "57": {
+    "model": "Orochi 2013",
+    "transport": "standard",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "62": {
+    "model": "Naga Epic Chroma (Wired)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "63": {
+    "model": "Naga Epic Chroma",
+    "transport": "standard",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "64": {
+    "model": "Naga 2014",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "65": {
+    "model": "Naga Hex",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "66": {
+    "model": "Abyssus 2014",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 1800,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "67": {
+    "model": "DeathAdder Chroma",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "68": {
+    "model": "Mamba (Wired)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "69": {
+    "model": "Mamba",
+    "transport": "standard",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "70": {
+    "model": "Mamba Tournament Edition",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "72": {
+    "model": "Orochi (Wired)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "76": {
+    "model": "Diamondback Chroma",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "standardMatrixLighting": true,
+    "oneRowCustomFrameLedCount": 21,
+    "transactionId": 255
+  },
+  "79": {
+    "model": "DeathAdder 2000",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 2000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "80": {
+    "model": "Naga Hex V2",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "83": {
+    "model": "Naga Chroma",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "84": {
+    "model": "DeathAdder 3500",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 3500,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "89": {
+    "model": "Lancehead (Wired)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "90": {
+    "model": "Lancehead",
+    "transport": "standard",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "91": {
+    "model": "Abyssus V2",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 5000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "92": {
+    "model": "DeathAdder Elite",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "94": {
+    "model": "Abyssus 2000",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 2000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "95": {
+    "model": "DeathAdder 2000 (Alt)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 2000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "96": {
+    "model": "Lancehead Tournament Edition",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "98": {
+    "model": "Atheris",
+    "transport": "atheris-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 7200,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "100": {
+    "model": "Basilisk",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "101": {
+    "model": "Basilisk Essential",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 6400,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "103": {
+    "model": "Naga Trinity",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "106": {
+    "model": "Abyssus Elite (D.Va Edition)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 7200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "107": {
+    "model": "Abyssus Essential",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 7200,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "108": {
+    "model": "Mamba Elite",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "110": {
+    "model": "DeathAdder Essential",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 6400,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "111": {
+    "model": "Lancehead Wireless",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "112": {
+    "model": "Lancehead Wireless (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "113": {
+    "model": "DeathAdder Essential White Edition",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 6400,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "114": {
+    "model": "Mamba Wireless",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "115": {
+    "model": "Mamba Wireless (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "119": {
+    "model": "Pro Click",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "122": {
+    "model": "Viper Ultimate (Wired)",
+    "transport": "viper-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "123": {
+    "model": "Viper Ultimate",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "nativeOnly": true,
+    "transactionId": 63
+  },
+  "124": {
+    "model": "DeathAdder V2 Pro (Wired)",
+    "transport": "viper-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "125": {
+    "model": "DeathAdder V2 Pro",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "128": {
+    "model": "Pro Click (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "131": {
+    "model": "Basilisk X HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 16000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "132": {
+    "model": "DeathAdder V2",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "dpiStorageByte": 0,
+    "transactionId": 63
+  },
+  "133": {
+    "model": "Basilisk V2",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "134": {
+    "model": "Basilisk Ultimate (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "136": {
+    "model": "Basilisk Ultimate",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "140": {
+    "model": "DeathAdder V2 Mini",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8500,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "141": {
+    "model": "Naga Left-Handed Edition 2020",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "143": {
+    "model": "Naga Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "144": {
+    "model": "Naga Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "145": {
+    "model": "Viper 8KHz",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 255
+  },
+  "148": {
+    "model": "Orochi V2",
+    "transport": "atheris-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "150": {
+    "model": "Naga X",
+    "transport": "index3",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "naga12",
+    "transactionId": 31
+  },
+  "152": {
+    "model": "DeathAdder Essential (2021)",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 6400,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 63
+  },
+  "153": {
+    "model": "Basilisk V3",
+    "transport": "index3",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 26000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "extendedMatrixLighting": true,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "154": {
+    "model": "Pro Click Mini",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 12000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "156": {
+    "model": "DeathAdder V2 X HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 14000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "158": {
+    "model": "Viper Mini Signature Edition (Wired)",
+    "transport": "viper-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "159": {
+    "model": "Viper Mini Signature Edition",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "161": {
+    "model": "DeathAdder V2 Lite",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 8500,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "164": {
+    "model": "Mouse Dock Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "probePollingRates": true,
+    "connectionLabel": "Mouse Dock Pro",
+    "transactionId": 31
+  },
+  "165": {
+    "model": "Viper V2 Pro",
+    "wireless": false,
+    "highRatePolling": false,
+    "transport": "new-receiver",
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "buttonLayout": "standard5",
+    "verified": true,
+    "transactionId": 31
+  },
+  "166": {
+    "model": "Viper V2 Pro",
+    "wireless": true,
+    "highRatePolling": true,
+    "transport": "new-receiver",
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "buttonLayout": "standard5",
+    "verified": true,
+    "transactionId": 31
+  },
+  "167": {
+    "model": "Naga V2 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonLayout": "naga12",
+    "transactionId": 31
+  },
+  "168": {
+    "model": "Naga V2 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonLayout": "naga12",
+    "transactionId": 31
+  },
+  "170": {
+    "model": "Basilisk V3 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "171": {
+    "model": "Basilisk V3 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "175": {
+    "model": "Cobra Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "176": {
+    "model": "Cobra Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "178": {
+    "model": "DeathAdder V3",
+    "transport": "standard",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "extendedPollingCommitTransactionId": 31,
+    "transactionId": 31
+  },
+  "179": {
+    "model": "HyperPolling Wireless Dongle",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "vendorControlInterface": true,
+    "extendedPollingCommitTransactionId": 255,
+    "connectionLabel": "HyperPolling Wireless Dongle",
+    "transactionId": 31
+  },
+  "180": {
+    "model": "Naga V2 HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonLayout": "naga12",
+    "transactionId": 31
+  },
+  "182": {
+    "model": "DeathAdder V3 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "183": {
+    "model": "DeathAdder V3 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "184": {
+    "model": "Viper V3 HyperSpeed",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": true,
+    "asymmetricLiftOff": false,
+    "verified": true,
+    "buttonMapping": true,
+    "transactionId": 31
+  },
+  "185": {
+    "model": "Basilisk V3 X HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "basilisk",
+    "transactionId": 31
+  },
+  "190": {
+    "model": "DeathAdder V4 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 45000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "191": {
+    "model": "DeathAdder V4 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 45000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "192": {
+    "model": "Viper V3 Pro",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "highRatePolling": false,
+    "transport": "viper-receiver",
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "buttonMapping": true,
+    "buttonLayout": "standard5",
+    "verified": true,
+    "transactionId": 31
+  },
+  "193": {
+    "model": "Viper V3 Pro",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "highRatePolling": true,
+    "transport": "viper-receiver",
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "buttonMapping": true,
+    "buttonLayout": "standard5",
+    "verified": true,
+    "extendedPollingCommitTransactionId": 31,
+    "transactionId": 31
+  },
+  "194": {
+    "model": "DeathAdder V3 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "195": {
+    "model": "DeathAdder V3 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "196": {
+    "model": "DeathAdder V3 HyperSpeed (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "197": {
+    "model": "DeathAdder V3 HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 30000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "199": {
+    "model": "Pro Click V2 Vertical Edition (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "200": {
+    "model": "Pro Click V2 Vertical Edition",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "203": {
+    "model": "Basilisk V3 35K",
+    "transport": "index3",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": false,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "extendedMatrixLighting": true,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "204": {
+    "model": "Basilisk V3 Pro 35K (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "205": {
+    "model": "Basilisk V3 Pro 35K",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "208": {
+    "model": "Pro Click V2 (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "209": {
+    "model": "Pro Click V2",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 20000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "211": {
+    "model": "Basilisk Mobile (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "basilisk",
+    "transactionId": 31
+  },
+  "212": {
+    "model": "Basilisk Mobile",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "basilisk",
+    "transactionId": 31
+  },
+  "214": {
+    "model": "Basilisk V3 Pro 35K Phantom Green (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "215": {
+    "model": "Basilisk V3 Pro 35K Phantom Green",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "scrollWheelControl": true,
+    "buttonLayout": "basiliskV3",
+    "transactionId": 31
+  },
+  "218": {
+    "model": "Cobra HyperSpeed (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 26000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "219": {
+    "model": "Cobra HyperSpeed",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 26000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "222": {
+    "model": "Viper V3 Pro SE (Wired)",
+    "transport": "viper-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "vendorControlInterface": true,
+    "transactionId": 31
+  },
+  "223": {
+    "model": "Viper V3 Pro SE",
+    "transport": "viper-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 35000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "vendorControlInterface": true,
+    "transactionId": 31
+  },
+  "224": {
+    "model": "Orochi V2 (2026)",
+    "transport": "atheris-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 18000,
+    "hasBattery": true,
+    "vendorControlInterface": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard6",
+    "transactionId": 31
+  },
+  "226": {
+    "model": "Basilisk V4 Pro",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 50000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "verified": true,
+    "extendedPollingCommitTransactionId": 31,
+    "consumerControlInterface": true,
+    "activeProfileStorage": true,
+    "dpiViaStages": true,
+    "scrollWheelControl": true,
+    "scrollModeV2": true,
+    "extendedMatrixLighting": true,
+    "underglowLighting": true,
+    "extendedCustomFrameLedCount": 7,
+    "angleTuning": true,
+    "dynamicSensitivity": true,
+    "buttonLayout": "basiliskV4Pro",
+    "transactionId": 31
+  },
+  "227": {
+    "model": "Basilisk V4 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 50000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": true,
+    "asymmetricLiftOff": true,
+    "verified": true,
+    "extendedPollingCommitTransactionId": 31,
+    "consumerControlInterface": true,
+    "activeProfileStorage": true,
+    "dpiViaStages": true,
+    "scrollWheelControl": true,
+    "scrollModeV2": true,
+    "extendedMatrixLighting": true,
+    "underglowLighting": true,
+    "extendedCustomFrameLedCount": 7,
+    "angleTuning": true,
+    "dynamicSensitivity": true,
+    "buttonLayout": "basiliskV4Pro",
+    "transactionId": 31
+  },
+  "231": {
+    "model": "Naga V3 Pro (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 50000,
+    "hasBattery": true,
+    "highRatePolling": false,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "232": {
+    "model": "Naga V3 Pro",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000
+    ],
+    "maxDpi": 50000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "transactionId": 31
+  },
+  "239": {
+    "model": "DeathAdder V4 Pro Carbon Fiber Edition (Wired)",
+    "transport": "new-receiver",
+    "wireless": false,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 45000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  },
+  "240": {
+    "model": "DeathAdder V4 Pro Carbon Fiber Edition",
+    "transport": "new-receiver",
+    "wireless": true,
+    "pollingRates": [
+      125,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "maxDpi": 45000,
+    "hasBattery": true,
+    "highRatePolling": true,
+    "liftOff": false,
+    "asymmetricLiftOff": false,
+    "verified": false,
+    "buttonLayout": "standard5",
+    "transactionId": 31
+  }
+}

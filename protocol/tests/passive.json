@@ -1,0 +1,171 @@
+{
+  "52": {
+    "brand": "Delux",
+    "name": "Delux M600 Pro (Wired)",
+    "dpi": 1600,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired",
+    "dpiStages": [
+      800,
+      1600,
+      2400,
+      3200,
+      5000,
+      22000
+    ],
+    "activeDpiStage": 1
+  },
+  "68": {
+    "brand": "WALLHACK",
+    "name": "WALLHACK K-001",
+    "dpi": 0,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 0,
+    "connectionType": "Wired"
+  },
+  "76": {
+    "brand": "SteelSeries",
+    "name": "Mouse",
+    "dpi": 800,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired"
+  },
+  "79": {
+    "brand": "SteelSeries",
+    "name": "Mouse",
+    "dpi": 400,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired"
+  },
+  "85": {
+    "brand": "SteelSeries",
+    "name": "Mouse",
+    "dpi": 400,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired"
+  },
+  "89": {
+    "brand": "SteelSeries",
+    "name": "Mouse",
+    "dpi": 400,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "connectionType": "Wireless"
+  },
+  "96": {
+    "brand": "Glorious",
+    "name": "Model O 2",
+    "dpi": 400,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired"
+  },
+  "97": {
+    "brand": "Glorious",
+    "name": "Mouse",
+    "dpi": 800,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 1000,
+    "supportedPollingRates": [
+      125,
+      250,
+      500,
+      1000
+    ],
+    "connectionType": "Wired"
+  },
+  "108": {
+    "brand": "AJAZZ",
+    "name": "AJ139 V2 MC",
+    "dpi": 0,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 0,
+    "connectionType": "Wireless"
+  },
+  "113": {
+    "brand": "Ryunix",
+    "name": "Mouse",
+    "dpi": 0,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 0,
+    "connectionType": "Wired"
+  },
+  "115": {
+    "brand": "Amkette",
+    "name": "XS Flow",
+    "dpi": 0,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 0,
+    "connectionType": "Wireless",
+    "dpiStages": [
+      400,
+      800,
+      1600,
+      2400,
+      3200
+    ]
+  },
+  "120": {
+    "brand": "AJAZZ",
+    "name": "Ajazz AK820 (Wired)",
+    "dpi": 0,
+    "batteryPercent": null,
+    "batteryState": "Unknown",
+    "pollingRateHz": 0,
+    "connectionType": "Wired"
+  }
+}

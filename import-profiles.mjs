@@ -1,0 +1,14 @@
+import fs from "node:fs";
+import {pathToFileURL} from "node:url";
+import {resolve} from "node:path";
+const root=resolve(process.argv[2]);
+if(JSON.parse(fs.readFileSync(resolve(root,"package.json"))).version!=="0.92.0")throw Error("version mismatch");
+const {RAZER_PRODUCTS:r}=await import(pathToFileURL(resolve(root,"dist/razer/devices.js")));
+const m=await import(pathToFileURL(resolve(root,"dist/mchose/index.js")));
+const write=(name,x)=>fs.writeFileSync("src/"+name+".json",JSON.stringify(x,null,2)+"\n");
+write("razer",Object.fromEntries(r));
+write("mchose",Object.fromEntries(m.MCHOSE_PRODUCTS.flatMap(p=>[p.productId,...p.alternateProductIds??[]].map(id=>[id,{name:p.name,max:p.dpiMax,rates:m.mchosePollingRates(p,id),extended:m.mchoseL7UltraFamilyIsProductId(id)}]))));
+console.log(m.MCHOSE_V3_PRODUCT_IDS, m.MCHOSE_REALTEK_PRODUCT_IDS,r.size,Array.from(r).filter(([,p])=>!Number.isInteger(p.transactionId)).length);
+write("mchose_v3",Object.fromEntries(m.MCHOSE_V3_PRODUCTS.map(p=>[p.productId,{name:p.name,max:p.dpiMax,rates:m.mchoseV3PollingRates(p)}])));
+const fixtures=[[0x900,[]],[2,[]],[3,[3,0]],[259,m.mchoseV3EncodeDpiTable({profileIndex:1,axis:0,hasSeparateY:true,stageCount:2,activeStage:1,stages:[400,800,1200,1600,2400,3200]},m.MCHOSE_V3_PRODUCTS[0])]];
+write("v3_vectors",fixtures.map(([cmd,args])=>({cmd,args,report:[77,...m.mchoseV3Encode(cmd,args)]})));

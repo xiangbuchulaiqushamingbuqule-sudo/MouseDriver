@@ -1,33 +1,66 @@
-# MouseDriver
+# MouseDriver 0.2.35
 
-MouseDriver 是一个 Windows x64 鼠标设置工具，通过 [OpenMouse 协议库](https://github.com/OpenMouse-Project/mouse-protocol) 连接兼容鼠标。在设备支持时，可以调 DPI 档位和回报率。
+Windows x64 原生鼠标面板。界面、桌面采集和 HID 协议使用 Rust，运行时无需 Electron、Node.js 或脚本引擎。设备协议基于 OpenMouse 0.92.0。
 
-## 下载和使用
+## 使用
 
-到本仓库的 **Releases** 下载 **MouseDriver-Setup-0.2.29.exe**，双击安装。只想试用的话，也可以下载 **MouseDriver-0.2.29-win-x64.zip**，完整解压后双击 **MouseDriver.exe**。
+退出旧版面板后运行 `MouseDriver.exe`。拖动顶部可移动窗口，点击横条展开设置。鼠标移到右上角可关闭。内容超出工作区时，可用滚轮浏览。
 
-- 这是未做代码签名的个人项目。Windows 可能提示“未知发布者”；下载后可以先用本仓库发布页的 SHA-256 校验文件。不要为了运行它关闭系统安全功能。
-- 鼠标能否识别、可调哪些项目，取决于型号、连接方式和固件。请勿把支持部分型号理解为支持所有同品牌鼠标。
-- 液态玻璃界面在本机取样 Windows Explorer 桌面的壁纸和图标，不取样其他应用窗口。应用会在本机保存配置；解压版并不等于零残留。若已有旧版在运行，请先退出旧版再开新版。
-- 鼠标连不上时，先检查数据线或接收器，退出可能占用设备的官方驱动，再重新连接。
+- 鼠标支持档位切换时，点击档位标签会直接切换。修改 DPI 后，按回车或点“应用”写入，按 Esc 取消输入。点选回报率会立即发送设置。
+- 各设备可用的控件不同。“只读”表示该项无法修改。“参考值”表示硬件无法回读，显示的是驱动默认值或当前会话记录。部分鼠标写入后会保存到板载存储。
+- 无线接收器在线时，鼠标可能仍在休眠。移动鼠标并检查电源。如果其他配置工具正在使用设备，请先退出该工具再连接。
+- 设置保存在 `%APPDATA%\MouseDriver-Rust\settings.json`。启动项名为 `MouseDriver-Rust`。移动程序文件前可在面板内关闭自动启动。
+
+## 本版改动
+
+- 设备标题只显示设备名称或“未连接”。连接进度和“无电量数据”放在电量条右侧，断开时立即清空读数。
+- 恢复电量条过渡、充电呼吸、悬停提示和导航条回弹。开关从按下位置跟随拖动，恢复默认时保持选中的材质。
+- 设备详情保留驱动提供的连接信息、多个固件版本和序列号。序列号不会写入自检结果。编辑 DPI 数字时，滑块同步预览。
+
+## 驱动支持
+
+- 沿用 OpenMouse 0.92.0 的 132 个注册入口，涉及 69 个驱动目录。部分入口覆盖多个品牌或型号，也有键盘和底座入口。面板沿用电量、连接状态、DPI、档位和回报率等现有功能，未新增灯效、宏或刷写固件的界面。
+- 保留已有雷蛇和迈从的快速访问路径，其他设备按驱动匹配。Windows 下根据物理设备、接口及报告编号区分命令和通知。驱动不支持主动回读时，定期检查接口是否已经拔出。
+- 修复 Finalmouse 一次发送多条状态时的读取顺序和 Angry Miao AM30 的失败重试顺序。增加多接口和身份查询异常的测试。详见 `协议迁移清单.csv` 与 `protocol/README.md`。
+
+## 验证范围
+
+| 范围 | 已检查的内容 |
+|---|---|
+| 驱动 | 132 组基础状态、250 组型号或连接方式变化、3 组接口边界情况。与上游逐包对照，包含 426 组连续刷新或设置后回读，另校对了 294 条设置首包。 |
+| 实机 | 在 Viper V3 Pro 接收器上做过只读验证。其余型号以模拟测试为主。未对真实鼠标执行设置写入。模拟设备通过测试不保证每个固件版本都兼容。 |
+| 界面 | Win32 分层窗口和 GDI。默认使用 OpenGL 3.3 绘制材质，显卡不可用时回退到 CPU。桌面采集静止目标为 30 FPS，拖动时以显示器刷新率为目标，上限 200 FPS。 |
+| 系统 | 保留启动项、全屏冻结和恢复逻辑。本版未修改用户的启动项，也未覆盖多屏、游戏切换和录屏并用的全部组合。 |
 
 ## 从源码构建
 
-需要 Windows x64、Node.js、.NET 8 SDK。运行/打包使用 Electron 44.7.0；生成可选安装包另外需要 NSIS 3 和 rcedit。所有命令从仓库根目录运行（PowerShell）。从 [Electron 官方发行页](https://github.com/electron/electron/releases/tag/v44.7.0) 下载 Windows x64 运行时并解压到独立文件夹。
+使用 Windows x64 Rust 工具链，在源码根目录执行以下命令。首次构建需获取 Cargo.lock 锁定的依赖。
 
-```
-npm ci --prefix resources/app --omit=dev --ignore-scripts
-node build-renderer.mjs
-node build-renderer.mjs --check
-dotnet publish build/streamer/DxgiStreamer.csproj -c Release -p:Version=0.2.29 -p:DebugSymbols=false -p:DebugType=none -o build/published
-node build/prepare.cjs . MouseDriver 0.2.29 C:/tools/rcedit.exe build/published/MouseDriver-DesktopStream.exe C:/tools/electron-win32-x64
+```powershell
+cargo test --workspace --release --locked
+cargo build --release --locked
 ```
 
-替换上面的工具路径。打包用的完整文件会写到 **build/MouseDriver-build/payload**；该目录可以打成解压版 ZIP。若需要 NSIS 安装包，在 **build/MouseDriver-build** 运行 **makensis installer.nsi**。
+也可以运行 `.\build.ps1` 生成 `bin\MouseDriver.exe`。将 `rcedit-x64.exe` 放入 PATH 可嵌入图标和版本信息。安装 NSIS 3 并确保 PATH 中有 `makensis.exe` 后运行 `.\package.ps1`，生成含对应源码的安装程序。打包前会核对版本资源。
 
-浏览器侧协议代码对应 **@openmouse/protocol 0.83.0**。项目的可编辑渲染代码位于 **resources/app/renderer/src**，构建脚本会生成 **renderer/bundle.js**。协议原始 TypeScript 和构建脚本见 **third-party/openmouse-protocol-0.83.0-source.zip**；如要换用重编后的协议产物，可以用 **node build/rebuild-protocol.cjs <esbuild 0.25.12 的路径>** 更新展开后的浏览器协议片段，再运行 **node build-renderer.mjs**。
+`--check` 参数会隐藏窗口绘制约六秒，读取鼠标状态，已连接时在当前进程中测试断开与重连。工作目录会生成 `native-check.txt`，包含设备状态和渲染概况。该检查不保存截图或修改启动项。
 
-## 许可
+## 来源和许可
 
-MouseDriver 按 **AGPL-3.0-or-later** 分发；[完整许可证](LICENSE)、[变更记录](CHANGES.md)和[第三方声明](LICENSES.md)均随源码提供。OpenMouse 属于其原作者；MouseDriver 不是 OpenMouse 官方项目。运行时中的 Electron 和 Chromium 许可证另附。报告问题时请不要附带身份证明、电脑账户名、设备序列号或带个人信息的日志。
+界面以 MouseDriver 0.2.29 为基础。设备协议和测试样本来自 `@openmouse/protocol@0.92.0` 与对应上游测试。预先转换好的 Rust 源码在 `protocol/src/translated`。生成工具只供维护者更新协议使用。许可为 AGPL-3.0-or-later，见 `COPYING` 和 `OpenMouse-LICENSE`。安装包附有匹配本版的源代码和构建脚本。
 
+## 0.2.33
+
+充电图标使用原版 7×10 轮廓和三组边缘透明度。更新 OpenMouse 设备表基准，修复 L7 Ultra 系列无线断开后仍显示充电状态的问题。
+
+## 0.2.32
+
+启动开关读取 Windows 启动状态，并检查程序路径。只有用户主动开启时才恢复本应用的禁用项。充电闪电按原版轮廓绘制，并依据电量文字宽度定位。
+
+## 0.2.31
+
+更新雷蛇与迈从协议，新增 V3 报文处理与设备识别失败提示。仅这两个品牌部分移植。
+
+## 0.2.30
+
+菜单卡片渐进显示，控件同步淡入和位移。DPI 与回报率操作先预览，再以设备回读为准。读取系统启动项和显示器刷新率，按可见窗口边界判断全屏，分辨率变化时保留手动拖动的位置。协议覆盖范围不变。
